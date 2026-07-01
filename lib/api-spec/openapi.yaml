@@ -1,0 +1,1250 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: ScholarIQ Academic Analytics Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: students
+    description: Student management
+  - name: faculty
+    description: Faculty management
+  - name: courses
+    description: Course management
+  - name: attendance
+    description: Attendance tracking
+  - name: grades
+    description: Grade management
+  - name: analytics
+    description: Analytics and predictions
+  - name: notifications
+    description: Notifications
+  - name: activity
+    description: Activity logs
+  - name: chat
+    description: AI chatbot
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: semester
+          in: query
+          schema:
+            type: string
+        - name: riskLevel
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Student updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}/performance:
+    get:
+      operationId: getStudentPerformance
+      tags: [students]
+      summary: Get student performance history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Performance records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentPerformanceDetail"
+
+  /students/{id}/predict:
+    get:
+      operationId: predictStudentSuccess
+      tags: [students]
+      summary: Predict student success and CGPA
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResult"
+
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List all courses
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: semester
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get course details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{id}/analytics:
+    get:
+      operationId: getCourseAnalytics
+      tags: [courses]
+      summary: Get course-level analytics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseAnalytics"
+
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInput"
+      responses:
+        "201":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/summary:
+    get:
+      operationId: getAttendanceSummary
+      tags: [attendance]
+      summary: Get attendance summary per student/course
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceSummary"
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      summary: List grades
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Grade records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Record grade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeInput"
+      responses:
+        "201":
+          description: Grade recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get dashboard KPI stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/risk:
+    get:
+      operationId: getRiskStudents
+      tags: [analytics]
+      summary: Get at-risk students list
+      responses:
+        "200":
+          description: At-risk students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskStudent"
+
+  /analytics/performance-trends:
+    get:
+      operationId: getPerformanceTrends
+      tags: [analytics]
+      summary: Get academic performance trend data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PerformanceTrend"
+
+  /analytics/department-breakdown:
+    get:
+      operationId: getDepartmentBreakdown
+      tags: [analytics]
+      summary: Get per-department analytics breakdown
+      responses:
+        "200":
+          description: Department breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DepartmentBreakdown"
+
+  /analytics/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [analytics]
+      summary: Get student leaderboard
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /analytics/cgpa-distribution:
+    get:
+      operationId: getCgpaDistribution
+      tags: [analytics]
+      summary: Get CGPA distribution across students
+      responses:
+        "200":
+          description: CGPA distribution
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CgpaDistributionBucket"
+
+  /analytics/recommendations/{studentId}:
+    get:
+      operationId: getStudentRecommendations
+      tags: [analytics]
+      summary: Get AI-powered recommendations for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for current user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /activity-logs:
+    get:
+      operationId: listActivityLogs
+      tags: [activity]
+      summary: List audit/activity logs
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Activity logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityLog"
+
+  /chat/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send message to AI chatbot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /faculty:
+    get:
+      operationId: listFaculty
+      tags: [faculty]
+      summary: List all faculty members
+      responses:
+        "200":
+          description: Faculty list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Faculty"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, faculty, student]
+        department:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    Student:
+      type: object
+      required: [id, name, email, rollNumber, department, semester, cgpa, attendancePercent, riskLevel, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        rollNumber:
+          type: string
+        department:
+          type: string
+        semester:
+          type: integer
+        cgpa:
+          type: number
+        attendancePercent:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, inactive, graduated, dropped]
+        phone:
+          type: ["string", "null"]
+        guardianName:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        engagementScore:
+          type: ["number", "null"]
+        predictedCgpa:
+          type: ["number", "null"]
+        dropoutRisk:
+          type: ["number", "null"]
+        joinedAt:
+          type: string
+
+    StudentInput:
+      type: object
+      required: [name, email, rollNumber, department, semester]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        rollNumber:
+          type: string
+        department:
+          type: string
+        semester:
+          type: integer
+        phone:
+          type: string
+        guardianName:
+          type: string
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        guardianName:
+          type: string
+        status:
+          type: string
+        semester:
+          type: integer
+
+    StudentPerformanceDetail:
+      type: object
+      required: [student, semesterGrades, subjectScores, attendanceByMonth]
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        semesterGrades:
+          type: array
+          items:
+            $ref: "#/components/schemas/SemesterGrade"
+        subjectScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectScore"
+        attendanceByMonth:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyAttendance"
+        studyPlan:
+          type: array
+          items:
+            type: string
+
+    SemesterGrade:
+      type: object
+      required: [semester, cgpa, sgpa]
+      properties:
+        semester:
+          type: integer
+        cgpa:
+          type: number
+        sgpa:
+          type: number
+
+    SubjectScore:
+      type: object
+      required: [subject, score, maxScore, grade]
+      properties:
+        subject:
+          type: string
+        score:
+          type: number
+        maxScore:
+          type: number
+        grade:
+          type: string
+
+    MonthlyAttendance:
+      type: object
+      required: [month, percentage]
+      properties:
+        month:
+          type: string
+        percentage:
+          type: number
+
+    PredictionResult:
+      type: object
+      required: [studentId, predictedCgpa, successProbability, dropoutRisk, factors, recommendations]
+      properties:
+        studentId:
+          type: integer
+        predictedCgpa:
+          type: number
+        successProbability:
+          type: number
+        dropoutRisk:
+          type: number
+        riskLevel:
+          type: string
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskFactor"
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    RiskFactor:
+      type: object
+      required: [factor, impact, value]
+      properties:
+        factor:
+          type: string
+        impact:
+          type: string
+          enum: [positive, negative, neutral]
+        value:
+          type: string
+
+    Course:
+      type: object
+      required: [id, name, code, department, semester, credits, facultyId, enrolledCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        department:
+          type: string
+        semester:
+          type: integer
+        credits:
+          type: integer
+        facultyId:
+          type: integer
+        facultyName:
+          type: string
+        enrolledCount:
+          type: integer
+        avgAttendance:
+          type: ["number", "null"]
+        avgGrade:
+          type: ["number", "null"]
+        passRate:
+          type: ["number", "null"]
+
+    CourseInput:
+      type: object
+      required: [name, code, department, semester, credits, facultyId]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        department:
+          type: string
+        semester:
+          type: integer
+        credits:
+          type: integer
+        facultyId:
+          type: integer
+
+    CourseAnalytics:
+      type: object
+      required: [courseId, gradeDistribution, weeklyAttendance, topStudents]
+      properties:
+        courseId:
+          type: integer
+        gradeDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeDistributionItem"
+        weeklyAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyAttendance"
+        topStudents:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+        passRate:
+          type: number
+        avgScore:
+          type: number
+
+    GradeDistributionItem:
+      type: object
+      required: [grade, count]
+      properties:
+        grade:
+          type: string
+        count:
+          type: integer
+
+    WeeklyAttendance:
+      type: object
+      required: [week, percentage]
+      properties:
+        week:
+          type: string
+        percentage:
+          type: number
+
+    AttendanceRecord:
+      type: object
+      required: [id, studentId, courseId, date, status]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        studentName:
+          type: ["string", "null"]
+        courseName:
+          type: ["string", "null"]
+
+    AttendanceInput:
+      type: object
+      required: [studentId, courseId, date, status]
+      properties:
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+
+    AttendanceSummary:
+      type: object
+      required: [studentId, studentName, courseId, courseName, totalClasses, attended, percentage]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        totalClasses:
+          type: integer
+        attended:
+          type: integer
+        percentage:
+          type: number
+
+    Grade:
+      type: object
+      required: [id, studentId, courseId, examType, score, maxScore, grade]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        examType:
+          type: string
+          enum: [assignment, midterm, final, quiz, project]
+        score:
+          type: number
+        maxScore:
+          type: number
+        grade:
+          type: string
+        semester:
+          type: integer
+        recordedAt:
+          type: string
+        studentName:
+          type: ["string", "null"]
+        courseName:
+          type: ["string", "null"]
+
+    GradeInput:
+      type: object
+      required: [studentId, courseId, examType, score, maxScore, semester]
+      properties:
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        examType:
+          type: string
+          enum: [assignment, midterm, final, quiz, project]
+        score:
+          type: number
+        maxScore:
+          type: number
+        semester:
+          type: integer
+
+    DashboardStats:
+      type: object
+      required: [totalStudents, totalCourses, avgCgpa, atRiskCount, avgAttendance, activeAlerts, successRate, newEnrollments]
+      properties:
+        totalStudents:
+          type: integer
+        totalCourses:
+          type: integer
+        avgCgpa:
+          type: number
+        atRiskCount:
+          type: integer
+        avgAttendance:
+          type: number
+        activeAlerts:
+          type: integer
+        successRate:
+          type: number
+        newEnrollments:
+          type: integer
+        cgpaTrend:
+          type: number
+        attendanceTrend:
+          type: number
+        riskTrend:
+          type: number
+
+    RiskStudent:
+      type: object
+      required: [studentId, name, rollNumber, department, riskLevel, dropoutRisk, cgpa, attendancePercent, alertReasons]
+      properties:
+        studentId:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        department:
+          type: string
+        riskLevel:
+          type: string
+        dropoutRisk:
+          type: number
+        cgpa:
+          type: number
+        attendancePercent:
+          type: number
+        alertReasons:
+          type: array
+          items:
+            type: string
+
+    PerformanceTrend:
+      type: object
+      required: [period, avgCgpa, avgAttendance, passRate]
+      properties:
+        period:
+          type: string
+        avgCgpa:
+          type: number
+        avgAttendance:
+          type: number
+        passRate:
+          type: number
+
+    DepartmentBreakdown:
+      type: object
+      required: [department, studentCount, avgCgpa, avgAttendance, atRiskCount, passRate]
+      properties:
+        department:
+          type: string
+        studentCount:
+          type: integer
+        avgCgpa:
+          type: number
+        avgAttendance:
+          type: number
+        atRiskCount:
+          type: integer
+        passRate:
+          type: number
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, studentId, name, rollNumber, department, cgpa, attendancePercent, score]
+      properties:
+        rank:
+          type: integer
+        studentId:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        department:
+          type: string
+        cgpa:
+          type: number
+        attendancePercent:
+          type: number
+        score:
+          type: number
+        avatarUrl:
+          type: ["string", "null"]
+
+    CgpaDistributionBucket:
+      type: object
+      required: [range, count, percentage]
+      properties:
+        range:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+
+    Recommendation:
+      type: object
+      required: [id, type, title, description, priority]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [study_plan, attendance_alert, grade_improvement, mental_health, engagement]
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+        actionable:
+          type: boolean
+
+    Notification:
+      type: object
+      required: [id, title, message, type, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [alert, info, success, warning]
+        isRead:
+          type: boolean
+        relatedStudentId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    ActivityLog:
+      type: object
+      required: [id, userId, userName, action, entity, entityId, timestamp]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        userRole:
+          type: string
+        action:
+          type: string
+        entity:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        details:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+        ipAddress:
+          type: ["string", "null"]
+
+    ChatMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        context:
+          type: ["string", "null"]
+
+    ChatResponse:
+      type: object
+      required: [reply, suggestions]
+      properties:
+        reply:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+        relatedStudentIds:
+          type: array
+          items:
+            type: integer
+
+    Faculty:
+      type: object
+      required: [id, name, email, department, courseCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        courseCount:
+          type: integer
+        avatarUrl:
+          type: ["string", "null"]
